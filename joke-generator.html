@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10121c">
+<title>Blocky Laughs — Random Joke Generator</title>
+<style>
+:root{color-scheme:dark;--bg:#10121c;--panel:#1b1e2b;--line:#34384c;--text:#f6f7ff;--muted:#a3a9bf;--purple:#9d7bff;--cyan:#5be2d0}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0,#302652 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}.card{width:min(100%,620px);border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#202333,#171a26);box-shadow:0 24px 70px #0006;overflow:hidden}.top{padding:24px 26px 18px;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#a68aff,#5d4bd7);font-size:24px}.brand h1{font-size:18px;margin:0}.brand p{margin:3px 0 0;font-size:12px;color:var(--muted)}main{padding:26px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.13em;color:var(--cyan);font-weight:750}.joke{min-height:165px;display:flex;flex-direction:column;justify-content:center;padding:23px;margin:14px 0 18px;border:1px solid #ffffff12;border-radius:16px;background:#11141f;font-size:clamp(20px,4vw,27px);font-weight:700;line-height:1.35}.joke .delivery{margin-top:13px;color:#c5b7ff}.joke .placeholder{font-weight:500;color:var(--muted);font-size:17px}.controls{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}.field{display:grid;gap:6px}.field label{font-size:12px;color:#c4c9dc;font-weight:650}select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#121521;color:var(--text);font:inherit}button{min-height:43px;padding:10px 15px;border:1px solid var(--line);border-radius:10px;background:#252a3b;color:var(--text);font:inherit;font-weight:650;cursor:pointer;transition:.18s}button:hover{transform:translateY(-1px);border-color:#7771ae}button:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}.primary{border:0;background:linear-gradient(135deg,#9375fa,#7157e5)}.actions{display:flex;gap:9px;margin-top:12px}.actions button{flex:1}.status{min-height:20px;margin-top:13px;color:var(--muted);font-size:12px}.status.error{color:#ff9eae}.foot{padding:14px 26px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}.foot a{color:#c6b8ff}@media(max-width:440px){body{padding:12px}.top,main{padding:20px}.controls{grid-template-columns:1fr}.actions button{padding-inline:10px}}
+</style>
+</head>
+<body>
+<article class="card">
+<header class="top"><div class="brand"><div class="logo" aria-hidden="true">😄</div><div><h1>Blocky Laughs</h1><p>A fresh joke for your next video idea</p></div></div></header>
+<main>
+<div class="eyebrow">Random joke</div>
+<div class="joke" id="joke" aria-live="polite" aria-atomic="true"><div class="placeholder">Pick a category and tap “Get a joke” to start laughing.</div></div>
+<div class="controls"><div class="field"><label for="category">Joke category</label><select id="category"><option value="Any">Surprise me</option><option value="Programming">Programming</option><option value="Misc">Miscellaneous</option><option value="Pun">Puns</option><option value="Spooky">Spooky</option><option value="Christmas">Christmas</option></select></div><button class="primary" id="getJoke">🎲 Get a joke</button></div>
+<div class="actions"><button id="copyJoke" disabled>Copy joke</button><button id="shareJoke" disabled>Share</button></div>
+<div class="status" id="status" role="status"></div>
+</main>
+<footer class="foot">Jokes provided by <a href="https://jokeapi.dev/" target="_blank" rel="noopener noreferrer">JokeAPI</a> · Safe mode is enabled. Joke content comes from an external service.</footer>
+</article>
+<script>
+(()=>{'use strict';
+const category=document.getElementById('category');
+const jokeBox=document.getElementById('joke');
+const status=document.getElementById('status');
+const getButton=document.getElementById('getJoke');
+const copyButton=document.getElementById('copyJoke');
+const shareButton=document.getElementById('shareJoke');
+let currentJoke='';
+function setJokeText(text){jokeBox.replaceChildren();const line=document.createElement('div');line.textContent=text;jokeBox.append(line)}
+function displayJoke(data){jokeBox.replaceChildren();if(data.type==='twopart'){
+ const setup=document.createElement('div');setup.textContent=data.setup;
+ const delivery=document.createElement('div');delivery.className='delivery';delivery.textContent=data.delivery;
+ jokeBox.append(setup,delivery);currentJoke=`${data.setup}\n${data.delivery}`;
+ }else{setJokeText(data.joke);currentJoke=data.joke}copyButton.disabled=false;shareButton.disabled=false}
+async function fetchJoke(){getButton.disabled=true;copyButton.disabled=true;shareButton.disabled=true;status.className='status';status.textContent='Finding a good one…';setJokeText('Loading a fresh joke…');currentJoke='';
+ try{const response=await fetch(`https://v2.jokeapi.dev/joke/${encodeURIComponent(category.value)}?safe-mode`);if(!response.ok)throw new Error(`Joke service returned ${response.status}`);const data=await response.json();if(data.error)throw new Error(data.message||'The joke service had a problem.');displayJoke(data);status.textContent='Here comes the punchline!'}
+ catch(error){setJokeText('The joke service could not be reached. Please check your connection and try again.');status.className='status error';status.textContent='Could not load a joke. Try again in a moment.';console.error('Joke API request failed:',error)}
+ finally{getButton.disabled=false}}
+getButton.addEventListener('click',fetchJoke);
+copyButton.addEventListener('click',async()=>{if(!currentJoke)return;try{await navigator.clipboard.writeText(currentJoke);status.className='status';status.textContent='Copied to clipboard!'}catch{status.className='status error';status.textContent='Clipboard access is unavailable in this browser.'}});
+shareButton.addEventListener('click',async()=>{if(!currentJoke)return;if(navigator.share){try{await navigator.share({title:'A joke from Blocky Laughs',text:currentJoke})}catch(error){if(error.name!=='AbortError')status.textContent='Sharing is unavailable right now.'}}else{try{await navigator.clipboard.writeText(currentJoke);status.className='status';status.textContent='Sharing is not supported here, so the joke was copied instead.'}catch{status.className='status error';status.textContent='Sharing and clipboard are unavailable in this browser.'}}});
+fetchJoke();
+})();
+</script>
+</body>
+</html>

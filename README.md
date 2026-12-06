@@ -16,6 +16,10 @@ Open `index.html` in a recent desktop browser. No install, build step, or server
 
 Video export requires browser support for `canvas.captureStream()` and `MediaRecorder` (available in current desktop Chrome, Edge, and Firefox). Export is silent; this first version does not include audio, imported assets, or MP4 encoding. For sharing on platforms that require MP4, convert the WebM with a trusted video editor.
 
+## Random joke generator
+
+Open `joke-generator.html` to use the standalone joke generator. It fetches random jokes from [JokeAPI](https://jokeapi.dev/) with safe mode enabled. You can choose a category, copy a joke, or share it using your browser's sharing options. An internet connection is required for the API.
+
 ## Notes
 
 The project is a fan-made animation tool and is not affiliated with Roblox. Use original or properly licensed music, artwork, and character designs when publishing. Avoid implying endorsement by Roblox.
